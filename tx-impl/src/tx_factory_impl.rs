@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use log::trace;
 
 use crate::{
@@ -145,7 +145,7 @@ where
     T: EmployeeDao + Clone + 'static,
     F: Clone,
 {
-    fn mk_tx(&self, id: EmployeeId, date: NaiveDate, hours: f32) -> Box<dyn Transaction> {
+    fn mk_tx(&self, id: EmployeeId, date: Date, hours: f32) -> Box<dyn Transaction> {
         trace!("mk_tx called for AddTimeCardTx");
         Box::new(AddTimeCardTx::new(id, date, hours, self.dao.clone()))
     }
@@ -155,7 +155,7 @@ where
     T: EmployeeDao + Clone + 'static,
     F: Clone,
 {
-    fn mk_tx(&self, id: EmployeeId, date: NaiveDate, amount: f32) -> Box<dyn Transaction> {
+    fn mk_tx(&self, id: EmployeeId, date: Date, amount: f32) -> Box<dyn Transaction> {
         trace!("mk_tx called for AddSalesReceiptTx");
         Box::new(AddSalesReceiptTx::new(id, date, amount, self.dao.clone()))
     }
@@ -165,7 +165,7 @@ where
     T: EmployeeDao + Clone + 'static,
     F: Clone,
 {
-    fn mk_tx(&self, member_id: MemberId, date: NaiveDate, amount: f32) -> Box<dyn Transaction> {
+    fn mk_tx(&self, member_id: MemberId, date: Date, amount: f32) -> Box<dyn Transaction> {
         trace!("mk_tx called for AddServiceChargeTx");
         Box::new(AddServiceChargeTx::new(
             member_id,
@@ -324,7 +324,7 @@ impl<T, F> PaydayTxFactory for TxFactoryImpl<T, F>
 where
     T: EmployeeDao + Clone + 'static,
 {
-    fn mk_tx(&self, date: NaiveDate) -> Box<dyn Transaction> {
+    fn mk_tx(&self, date: Date) -> Box<dyn Transaction> {
         trace!("mk_payday_tx called");
         Box::new(PaydayTx::new(date, self.dao.clone()))
     }

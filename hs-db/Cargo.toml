@@ -7,7 +7,7 @@ documentation.workspace = true
 edition.workspace = true
 
 [dependencies]
-chrono.workspace = true
+jiff.workspace = true
 log.workspace = true
 tx-rs.workspace = true
 

@@ -8,5 +8,5 @@ edition.workspace = true
 
 [dependencies]
 log.workspace = true
-chrono.workspace = true
+jiff.workspace = true
 dyn-clone.workspace = true

@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use log::{debug, trace};
 use std::any::Any;
 
@@ -6,11 +6,11 @@ use payroll_domain::{Paycheck, PaymentClassification};
 
 #[derive(Debug, Clone, PartialEq)]
 struct TimeCard {
-    date: NaiveDate,
+    date: Date,
     hours: f32,
 }
 impl TimeCard {
-    fn new(date: NaiveDate, hours: f32) -> Self {
+    fn new(date: Date, hours: f32) -> Self {
         Self { date, hours }
     }
 }
@@ -27,7 +27,7 @@ impl HourlyClassification {
             timecards: vec![],
         }
     }
-    pub fn add_timecard(&mut self, date: NaiveDate, hours: f32) {
+    pub fn add_timecard(&mut self, date: Date, hours: f32) {
         self.timecards.push(TimeCard::new(date, hours));
     }
     fn calculate_pay_for_timecard(&self, tc: &TimeCard) -> f32 {
@@ -68,10 +68,7 @@ mod tests {
 
     #[test]
     fn test_no_timecard() {
-        let pc = Paycheck::new(
-            NaiveDate::from_ymd_opt(2021, 1, 25).unwrap()
-                ..=NaiveDate::from_ymd_opt(2021, 1, 31).unwrap(),
-        );
+        let pc = Paycheck::new(Date::new(2021, 1, 25).unwrap()..=Date::new(2021, 1, 31).unwrap());
         let hc = HourlyClassification::new(10.0);
         let pay = hc.calculate_pay(&pc);
         assert_eq!(pay, 0.0);
@@ -79,51 +76,39 @@ mod tests {
 
     #[test]
     fn test_add_single_timecard() {
-        let pc = Paycheck::new(
-            NaiveDate::from_ymd_opt(2021, 1, 25).unwrap()
-                ..=NaiveDate::from_ymd_opt(2021, 1, 31).unwrap(),
-        );
+        let pc = Paycheck::new(Date::new(2021, 1, 25).unwrap()..=Date::new(2021, 1, 31).unwrap());
         let mut hc = HourlyClassification::new(10.0);
-        hc.add_timecard(NaiveDate::from_ymd_opt(2021, 1, 25).unwrap(), 8.0);
+        hc.add_timecard(Date::new(2021, 1, 25).unwrap(), 8.0);
         let pay = hc.calculate_pay(&pc);
         assert_eq!(pay, 80.0); // 8 * 10
     }
 
     #[test]
     fn test_add_multiple_timecards() {
-        let pc = Paycheck::new(
-            NaiveDate::from_ymd_opt(2021, 1, 25).unwrap()
-                ..=NaiveDate::from_ymd_opt(2021, 1, 31).unwrap(),
-        );
+        let pc = Paycheck::new(Date::new(2021, 1, 25).unwrap()..=Date::new(2021, 1, 31).unwrap());
         let mut hc = HourlyClassification::new(10.0);
-        hc.add_timecard(NaiveDate::from_ymd_opt(2021, 1, 25).unwrap(), 8.0);
-        hc.add_timecard(NaiveDate::from_ymd_opt(2021, 1, 26).unwrap(), 8.0);
+        hc.add_timecard(Date::new(2021, 1, 25).unwrap(), 8.0);
+        hc.add_timecard(Date::new(2021, 1, 26).unwrap(), 8.0);
         let pay = hc.calculate_pay(&pc);
         assert_eq!(pay, 160.0); // 8 * 10 + 8 * 10
     }
 
     #[test]
     fn test_add_outrange_timecards() {
-        let pc = Paycheck::new(
-            NaiveDate::from_ymd_opt(2021, 1, 25).unwrap()
-                ..=NaiveDate::from_ymd_opt(2021, 1, 31).unwrap(),
-        );
+        let pc = Paycheck::new(Date::new(2021, 1, 25).unwrap()..=Date::new(2021, 1, 31).unwrap());
         let mut hc = HourlyClassification::new(10.0);
-        hc.add_timecard(NaiveDate::from_ymd_opt(2021, 1, 25).unwrap(), 8.0);
-        hc.add_timecard(NaiveDate::from_ymd_opt(2021, 1, 26).unwrap(), 8.0);
-        hc.add_timecard(NaiveDate::from_ymd_opt(2021, 2, 1).unwrap(), 8.0);
+        hc.add_timecard(Date::new(2021, 1, 25).unwrap(), 8.0);
+        hc.add_timecard(Date::new(2021, 1, 26).unwrap(), 8.0);
+        hc.add_timecard(Date::new(2021, 2, 1).unwrap(), 8.0);
         let pay = hc.calculate_pay(&pc);
         assert_eq!(pay, 160.0); // (8 + 8) * 10
     }
 
     #[test]
     fn test_add_overtime_timecard() {
-        let pc = Paycheck::new(
-            NaiveDate::from_ymd_opt(2021, 1, 25).unwrap()
-                ..=NaiveDate::from_ymd_opt(2021, 1, 31).unwrap(),
-        );
+        let pc = Paycheck::new(Date::new(2021, 1, 25).unwrap()..=Date::new(2021, 1, 31).unwrap());
         let mut hc = HourlyClassification::new(10.0);
-        hc.add_timecard(NaiveDate::from_ymd_opt(2021, 1, 25).unwrap(), 10.0);
+        hc.add_timecard(Date::new(2021, 1, 25).unwrap(), 10.0);
         let pay = hc.calculate_pay(&pc);
         assert_eq!(pay, 110.0); // (8 + 2 * 1.5) * 10
     }

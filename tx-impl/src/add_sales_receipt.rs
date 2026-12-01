@@ -1,5 +1,5 @@
 use anyhow;
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use log::{debug, trace};
 
 use abstract_tx::{ChangeEmployee, UsecaseError};
@@ -15,7 +15,7 @@ where
     T: EmployeeDao,
 {
     id: EmployeeId,
-    date: NaiveDate,
+    date: Date,
     amount: f32,
 
     dao: T,
@@ -24,7 +24,7 @@ impl<T> AddSalesReceiptTx<T>
 where
     T: EmployeeDao,
 {
-    pub fn new(id: EmployeeId, date: NaiveDate, amount: f32, dao: T) -> Self {
+    pub fn new(id: EmployeeId, date: Date, amount: f32, dao: T) -> Self {
         Self {
             id,
             date,
@@ -97,7 +97,7 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chrono::NaiveDate;
+    use jiff::civil::Date;
     use std::sync::{Arc, Mutex};
 
     use dao::{DaoError, EmployeeDao};
@@ -304,7 +304,7 @@ mod tests {
     #[test]
     fn test_add_timecard() {
         let mut cc = CommissionedClassification::new(123.0, 0.01);
-        cc.add_sales_receipt(NaiveDate::from_ymd_opt(2025, 3, 5).unwrap(), 1000.0);
+        cc.add_sales_receipt(Date::new(2025, 3, 5).unwrap(), 1000.0);
         let t = Tester {
             expect: vec![
                 Call::Fetch(1.into()),
@@ -334,7 +334,7 @@ mod tests {
 
         let tx: Box<dyn tx_app::Transaction> = Box::new(AddSalesReceiptTx::new(
             1.into(),
-            NaiveDate::from_ymd_opt(2025, 3, 5).unwrap(),
+            Date::new(2025, 3, 5).unwrap(),
             1000.0,
             t.clone(),
         ));

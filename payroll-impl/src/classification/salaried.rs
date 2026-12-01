@@ -30,15 +30,13 @@ impl PaymentClassification for SalariedClassification {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chrono::NaiveDate;
+    use jiff::civil::Date;
 
     #[test]
     fn test() {
         let pc = SalariedClassification::new(1000.0);
-        let paycheck = Paycheck::new(
-            NaiveDate::from_ymd_opt(2025, 1, 1).unwrap()
-                ..=NaiveDate::from_ymd_opt(2025, 1, 31).unwrap(),
-        );
+        let paycheck =
+            Paycheck::new(Date::new(2025, 1, 1).unwrap()..=Date::new(2025, 1, 31).unwrap());
         let pay = pc.calculate_pay(&paycheck);
         assert_eq!(pay, 1000.0); // salary only
     }

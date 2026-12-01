@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use log::{debug, trace};
 use std::any::Any;
 
@@ -6,11 +6,11 @@ use payroll_domain::{Paycheck, PaymentClassification};
 
 #[derive(Debug, Clone, PartialEq)]
 struct SalesReceipt {
-    date: NaiveDate,
+    date: Date,
     amount: f32,
 }
 impl SalesReceipt {
-    fn new(date: NaiveDate, amount: f32) -> Self {
+    fn new(date: Date, amount: f32) -> Self {
         Self { date, amount }
     }
 }
@@ -29,7 +29,7 @@ impl CommissionedClassification {
             sales_receipts: vec![],
         }
     }
-    pub fn add_sales_receipt(&mut self, date: NaiveDate, amount: f32) {
+    pub fn add_sales_receipt(&mut self, date: Date, amount: f32) {
         let sr = SalesReceipt::new(date, amount);
         self.sales_receipts.push(sr);
     }
@@ -67,10 +67,7 @@ mod tests {
 
     #[test]
     fn test_no_sales_receipts() {
-        let pc = Paycheck::new(
-            NaiveDate::from_ymd_opt(2025, 1, 18).unwrap()
-                ..=NaiveDate::from_ymd_opt(2025, 1, 31).unwrap(),
-        );
+        let pc = Paycheck::new(Date::new(2025, 1, 18).unwrap()..=Date::new(2025, 1, 31).unwrap());
         let cc = CommissionedClassification::new(100.0, 0.1);
         let pay = cc.calculate_pay(&pc);
         assert_eq!(pay, 100.0); // salary only
@@ -78,37 +75,28 @@ mod tests {
 
     #[test]
     fn test_add_single_sales_receipt() {
-        let pc = Paycheck::new(
-            NaiveDate::from_ymd_opt(2025, 1, 18).unwrap()
-                ..=NaiveDate::from_ymd_opt(2025, 1, 31).unwrap(),
-        );
+        let pc = Paycheck::new(Date::new(2025, 1, 18).unwrap()..=Date::new(2025, 1, 31).unwrap());
         let mut cc = CommissionedClassification::new(100.0, 0.1);
-        cc.add_sales_receipt(NaiveDate::from_ymd_opt(2025, 1, 25).unwrap(), 1234.0);
+        cc.add_sales_receipt(Date::new(2025, 1, 25).unwrap(), 1234.0);
         let pay = cc.calculate_pay(&pc);
         assert_eq!(pay, 223.4); // 100 + 1234 * 0.1
     }
 
     #[test]
     fn test_add_multiple_sales_receipts() {
-        let pc = Paycheck::new(
-            NaiveDate::from_ymd_opt(2025, 1, 18).unwrap()
-                ..=NaiveDate::from_ymd_opt(2025, 1, 31).unwrap(),
-        );
+        let pc = Paycheck::new(Date::new(2025, 1, 18).unwrap()..=Date::new(2025, 1, 31).unwrap());
         let mut cc = CommissionedClassification::new(100.0, 0.1);
-        cc.add_sales_receipt(NaiveDate::from_ymd_opt(2025, 1, 25).unwrap(), 1234.0);
-        cc.add_sales_receipt(NaiveDate::from_ymd_opt(2025, 1, 26).unwrap(), 5678.0);
+        cc.add_sales_receipt(Date::new(2025, 1, 25).unwrap(), 1234.0);
+        cc.add_sales_receipt(Date::new(2025, 1, 26).unwrap(), 5678.0);
         let pay = cc.calculate_pay(&pc);
         assert_eq!(pay, 791.2); // 100 + 1234 * 0.1 + 5678 * 0.1
     }
 
     #[test]
     fn test_add_outrange_sales_receipt() {
-        let pc = Paycheck::new(
-            NaiveDate::from_ymd_opt(2025, 1, 18).unwrap()
-                ..=NaiveDate::from_ymd_opt(2025, 1, 31).unwrap(),
-        );
+        let pc = Paycheck::new(Date::new(2025, 1, 18).unwrap()..=Date::new(2025, 1, 31).unwrap());
         let mut cc = CommissionedClassification::new(100.0, 0.1);
-        cc.add_sales_receipt(NaiveDate::from_ymd_opt(2025, 1, 15).unwrap(), 1234.0);
+        cc.add_sales_receipt(Date::new(2025, 1, 15).unwrap(), 1234.0);
         let pay = cc.calculate_pay(&pc);
         assert_eq!(pay, 100.0); // salary only
     }

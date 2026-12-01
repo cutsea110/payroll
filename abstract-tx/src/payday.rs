@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use log::{debug, trace};
 use tx_rs::Tx;
 
@@ -14,7 +14,7 @@ pub trait Payday: HaveEmployeeDao {
     where
         F: FnOnce(Self::Ctx<'a>) -> Result<T, DaoError>;
 
-    fn get_pay_date(&self) -> NaiveDate;
+    fn get_pay_date(&self) -> Date;
 
     fn execute<'a>(&self) -> Result<(), UsecaseError> {
         trace!("execute called");
