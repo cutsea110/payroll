@@ -145,7 +145,6 @@ name = "hs-db"
 version = "0.1.0"
 dependencies = [
  "dao",
- "jiff",
  "log",
  "payroll-domain",
  "tx-rs",
