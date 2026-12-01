@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use log::{debug, trace};
 use parsec_rs::{char, float32, int32, keyword, pred, spaces, string, uint32, Parser};
 use std::collections::HashSet;
@@ -181,7 +181,7 @@ mod test_transaction {
             Ok((
                 Tx::AddTimeCard {
                     id: 42.into(),
-                    date: NaiveDate::from_ymd_opt(2021, 1, 1).unwrap(),
+                    date: Date::new(2021, 1, 1).unwrap(),
                     hours: 8.0
                 },
                 ""
@@ -197,7 +197,7 @@ mod test_transaction {
             Ok((
                 Tx::AddSalesReceipt {
                     id: 42.into(),
-                    date: NaiveDate::from_ymd_opt(2021, 1, 1).unwrap(),
+                    date: Date::new(2021, 1, 1).unwrap(),
                     amount: 1000.0
                 },
                 ""
@@ -213,7 +213,7 @@ mod test_transaction {
             Ok((
                 Tx::AddServiceCharge {
                     member_id: 42.into(),
-                    date: NaiveDate::from_ymd_opt(2021, 1, 1).unwrap(),
+                    date: Date::new(2021, 1, 1).unwrap(),
                     amount: 1000.0
                 },
                 ""
@@ -366,7 +366,7 @@ mod test_transaction {
             result,
             Ok((
                 Tx::Payday {
-                    date: NaiveDate::from_ymd_opt(2021, 1, 1).unwrap()
+                    date: Date::new(2021, 1, 1).unwrap()
                 },
                 ""
             ))
@@ -579,7 +579,7 @@ mod test_del_emp {
     }
 }
 
-fn date() -> impl Parser<Item = NaiveDate> {
+fn date() -> impl Parser<Item = Date> {
     let year = int32().with(char('-'));
     let month = uint32().with(char('-'));
     let day = uint32();
@@ -591,7 +591,10 @@ fn date() -> impl Parser<Item = NaiveDate> {
 
     date.map(|((y, m), d)| {
         debug!("parsed date: {}-{:02}-{:02}", y, m, d);
-        NaiveDate::from_ymd_opt(y as i32, m as u32, d as u32).expect("date")
+        let y = i16::try_from(y).expect("date");
+        let m = i8::try_from(m).expect("date");
+        let d = i8::try_from(d).expect("date");
+        Date::new(y, m, d).expect("date")
     })
 }
 #[cfg(test)]
@@ -603,10 +606,7 @@ mod test_date {
     fn test() {
         let input = "2021-01-01";
         let result = date().parse(input);
-        assert_eq!(
-            result,
-            Ok((NaiveDate::from_ymd_opt(2021, 1, 1).unwrap(), ""))
-        );
+        assert_eq!(result, Ok((Date::new(2021, 1, 1).unwrap(), "")));
     }
 }
 
@@ -639,7 +639,7 @@ mod test_time_card {
             Ok((
                 Tx::AddTimeCard {
                     id: 1.into(),
-                    date: NaiveDate::from_ymd_opt(2021, 1, 1).unwrap(),
+                    date: Date::new(2021, 1, 1).unwrap(),
                     hours: 8.0
                 },
                 ""
@@ -680,7 +680,7 @@ mod test_sales_receipt {
             Ok((
                 Tx::AddSalesReceipt {
                     id: 1.into(),
-                    date: NaiveDate::from_ymd_opt(2021, 1, 1).unwrap(),
+                    date: Date::new(2021, 1, 1).unwrap(),
                     amount: 1000.0
                 },
                 ""
@@ -725,7 +725,7 @@ mod test_service_charge {
             Ok((
                 Tx::AddServiceCharge {
                     member_id: 1.into(),
-                    date: NaiveDate::from_ymd_opt(2021, 1, 1).unwrap(),
+                    date: Date::new(2021, 1, 1).unwrap(),
                     amount: 1000.0
                 },
                 ""
@@ -1145,7 +1145,7 @@ mod test_payday {
             result,
             Ok((
                 Tx::Payday {
-                    date: NaiveDate::from_ymd_opt(2021, 1, 1).unwrap()
+                    date: Date::new(2021, 1, 1).unwrap()
                 },
                 ""
             ))

@@ -1,5 +1,5 @@
-use chrono::NaiveDate;
 use dyn_clone::DynClone;
+use jiff::civil::Date;
 use log::{debug, trace};
 use std::{
     any::Any,
@@ -83,10 +83,10 @@ impl Employee {
     pub fn set_affiliation(&mut self, affiliation: Arc<Mutex<dyn Affiliation>>) {
         self.affiliation = affiliation;
     }
-    pub fn is_pay_date(&self, date: NaiveDate) -> bool {
+    pub fn is_pay_date(&self, date: Date) -> bool {
         self.schedule.lock().unwrap().is_pay_date(date)
     }
-    pub fn get_pay_period(&self, pay_date: NaiveDate) -> RangeInclusive<NaiveDate> {
+    pub fn get_pay_period(&self, pay_date: Date) -> RangeInclusive<Date> {
         self.schedule.lock().unwrap().get_pay_period(pay_date)
     }
     pub fn payday(&self, pc: &mut Paycheck) {
@@ -107,14 +107,14 @@ impl Employee {
 
 #[derive(Debug, Clone)]
 pub struct Paycheck {
-    period: RangeInclusive<NaiveDate>,
+    period: RangeInclusive<Date>,
 
     gross_pay: f32,
     deductions: f32,
     net_pay: f32,
 }
 impl Paycheck {
-    pub fn new(period: RangeInclusive<NaiveDate>) -> Self {
+    pub fn new(period: RangeInclusive<Date>) -> Self {
         Self {
             period,
             gross_pay: 0.0,
@@ -122,7 +122,7 @@ impl Paycheck {
             net_pay: 0.0,
         }
     }
-    pub fn get_pay_period(&self) -> RangeInclusive<NaiveDate> {
+    pub fn get_pay_period(&self) -> RangeInclusive<Date> {
         self.period.clone()
     }
     pub fn gross_pay(&self) -> f32 {
@@ -143,7 +143,7 @@ impl Paycheck {
     pub fn set_net_pay(&mut self, net_pay: f32) {
         self.net_pay = net_pay;
     }
-    pub fn is_pay_date(&self, pay_date: NaiveDate) -> bool {
+    pub fn is_pay_date(&self, pay_date: Date) -> bool {
         self.period.contains(&pay_date)
     }
 }
@@ -158,8 +158,8 @@ dyn_clone::clone_trait_object!(PaymentClassification);
 pub trait PaymentSchedule: Debug + DynClone + Send + Sync {
     fn as_any(&self) -> &dyn Any;
     fn as_any_mut(&mut self) -> &mut dyn Any;
-    fn is_pay_date(&self, date: NaiveDate) -> bool;
-    fn get_pay_period(&self, pay_date: NaiveDate) -> RangeInclusive<NaiveDate>;
+    fn is_pay_date(&self, date: Date) -> bool;
+    fn get_pay_period(&self, pay_date: Date) -> RangeInclusive<Date>;
 }
 dyn_clone::clone_trait_object!(PaymentSchedule);
 
@@ -198,10 +198,7 @@ mod tests {
 
     #[test]
     fn test_no_service_charge() {
-        let pc = Paycheck::new(
-            NaiveDate::from_ymd_opt(2025, 1, 1).unwrap()
-                ..=NaiveDate::from_ymd_opt(2025, 1, 31).unwrap(),
-        );
+        let pc = Paycheck::new(Date::new(2025, 1, 1).unwrap()..=Date::new(2025, 1, 31).unwrap());
         let aff = NoAffiliation;
         let deductions = aff.calculate_deductions(&pc);
         assert_eq!(deductions, 0.0);

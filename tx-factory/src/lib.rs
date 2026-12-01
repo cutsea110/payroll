@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 
 use payroll_domain::{EmployeeId, MemberId};
 use tx_app::Transaction;
@@ -30,13 +30,13 @@ pub trait DeleteEmployeeTxFactory {
     fn mk_tx(&self, id: EmployeeId) -> Box<dyn Transaction>;
 }
 pub trait AddTimecardTxFactory {
-    fn mk_tx(&self, id: EmployeeId, date: NaiveDate, hours: f32) -> Box<dyn Transaction>;
+    fn mk_tx(&self, id: EmployeeId, date: Date, hours: f32) -> Box<dyn Transaction>;
 }
 pub trait AddSalesReceiptTxFactory {
-    fn mk_tx(&self, id: EmployeeId, date: NaiveDate, amount: f32) -> Box<dyn Transaction>;
+    fn mk_tx(&self, id: EmployeeId, date: Date, amount: f32) -> Box<dyn Transaction>;
 }
 pub trait AddServiceChargeTxFactory {
-    fn mk_tx(&self, member_id: MemberId, date: NaiveDate, amount: f32) -> Box<dyn Transaction>;
+    fn mk_tx(&self, member_id: MemberId, date: Date, amount: f32) -> Box<dyn Transaction>;
 }
 pub trait ChangeEmployeeNameTxFactory {
     fn mk_tx(&self, id: EmployeeId, new_name: &str) -> Box<dyn Transaction>;
@@ -69,5 +69,5 @@ pub trait ChangeEmployeeNoMemberTxFactory {
     fn mk_tx(&self, id: EmployeeId) -> Box<dyn Transaction>;
 }
 pub trait PaydayTxFactory {
-    fn mk_tx(&self, date: NaiveDate) -> Box<dyn Transaction>;
+    fn mk_tx(&self, date: Date) -> Box<dyn Transaction>;
 }

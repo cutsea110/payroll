@@ -1,5 +1,5 @@
 use anyhow;
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use log::trace;
 
 use abstract_tx::{Payday, UsecaseError};
@@ -12,7 +12,7 @@ pub struct PaydayTx<T>
 where
     T: EmployeeDao,
 {
-    pay_date: NaiveDate,
+    pay_date: Date,
 
     dao: T,
 }
@@ -20,7 +20,7 @@ impl<T> PaydayTx<T>
 where
     T: EmployeeDao,
 {
-    pub fn new(pay_date: NaiveDate, dao: T) -> Self {
+    pub fn new(pay_date: Date, dao: T) -> Self {
         Self { pay_date, dao }
     }
 }
@@ -49,7 +49,7 @@ where
         self.dao().run_tx(f).map_err(UsecaseError::PaydayFailed)
     }
 
-    fn get_pay_date(&self) -> NaiveDate {
+    fn get_pay_date(&self) -> Date {
         self.pay_date
     }
 }

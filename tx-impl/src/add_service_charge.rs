@@ -1,5 +1,5 @@
 use anyhow;
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use log::{debug, trace};
 use std::sync::{Arc, Mutex};
 
@@ -16,7 +16,7 @@ where
     T: EmployeeDao,
 {
     member_id: MemberId,
-    date: NaiveDate,
+    date: Date,
     amount: f32,
 
     dao: T,
@@ -25,7 +25,7 @@ impl<T> AddServiceChargeTx<T>
 where
     T: EmployeeDao,
 {
-    pub fn new(member_id: MemberId, date: NaiveDate, amount: f32, dao: T) -> Self {
+    pub fn new(member_id: MemberId, date: Date, amount: f32, dao: T) -> Self {
         Self {
             member_id,
             date,

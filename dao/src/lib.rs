@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use thiserror::Error;
 
 use payroll_domain::{Employee, EmployeeId, MemberId, Paycheck};
@@ -16,7 +16,7 @@ pub enum DaoError {
     #[error("unexpected error: {0}")]
     UnexpectedError(String),
     #[error("paycheck not found: emp_id={0}, pay_date={1}")]
-    PaycheckNotFound(EmployeeId, NaiveDate),
+    PaycheckNotFound(EmployeeId, Date),
 }
 
 pub trait EmployeeDao {

@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 
 use crate::tx::Transaction;
 use payroll_domain::{EmployeeId, MemberId};
@@ -29,17 +29,17 @@ pub enum Tx {
     },
     AddTimeCard {
         id: EmployeeId,
-        date: NaiveDate,
+        date: Date,
         hours: f32,
     },
     AddSalesReceipt {
         id: EmployeeId,
-        date: NaiveDate,
+        date: Date,
         amount: f32,
     },
     AddServiceCharge {
         member_id: MemberId,
-        date: NaiveDate,
+        date: Date,
         amount: f32,
     },
     ChangeEmployeeName {
@@ -84,7 +84,7 @@ pub enum Tx {
         emp_id: EmployeeId,
     },
     Payday {
-        date: NaiveDate,
+        date: Date,
     },
 }
 
